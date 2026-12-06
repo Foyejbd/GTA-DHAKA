@@ -4,6 +4,7 @@ import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 
 const ROAD = 38;
 const SIGNAL_CYCLE = 20;
+const PEDESTRIAN_MODEL_URL = '/assets/characters/ual1-standard.glb';
 const skinColors = [0xb97855, 0x8d5a42, 0xd09a70, 0x9b684e];
 const shirtColors = [0x285b83, 0x9c3d32, 0x3d754f, 0xb18a36, 0x5b4b78, 0x3b4148];
 const material = color => new THREE.MeshStandardMaterial({ color, roughness: 0.88 });
@@ -93,7 +94,7 @@ function loadAnimatedPedestrian(scene, walkers) {
   const loader = new GLTFLoader();
 
   loader.load(
-    '/assets/characters/dhaka-pedestrian.glb',
+    PEDESTRIAN_MODEL_URL,
     gltf => {
       const bounds = new THREE.Box3().setFromObject(gltf.scene);
       const size = bounds.getSize(new THREE.Vector3());
@@ -129,8 +130,13 @@ function loadAnimatedPedestrian(scene, walkers) {
         const clips = gltf.animations || [];
         if (clips.length) {
           walker.mixer = new THREE.AnimationMixer(model);
-          const walkClip = clips.find(clip => /walk|run|locomotion/i.test(clip.name)) || clips[0];
-          const idleClip = clips.find(clip => /idle|stand/i.test(clip.name));
+          const walkClip =
+            clips.find(clip => clip.name === 'Walk_Loop') ||
+            clips.find(clip => /walk|run|locomotion/i.test(clip.name)) ||
+            clips[0];
+          const idleClip =
+            clips.find(clip => clip.name === 'Idle_Loop') ||
+            clips.find(clip => /idle|stand/i.test(clip.name));
           walker.walkAction = walker.mixer.clipAction(walkClip);
           walker.idleAction = idleClip ? walker.mixer.clipAction(idleClip) : null;
 
