@@ -3,6 +3,7 @@ import { loadDhakaSedan, updateVehicle } from './systems/vehicle-loader.js';
 import { createDhakaTraffic } from './systems/dhaka-traffic.js';
 import { createDhakaPedestrians } from './systems/dhaka-pedestrians.js';
 import { createDhakaEnvironment } from './systems/dhaka-environment.js';
+import { loadOutOnParolePlayer } from './systems/player-character.js';
 import './style.css';
 
 const loading = document.querySelector('#loading');
@@ -104,6 +105,9 @@ head.position.y=1.83; head.castShadow=true; player.add(head);
 const backpack=new THREE.Mesh(new THREE.BoxGeometry(.58,.62,.25),mat(0x9a6a34));
 backpack.position.set(0,1.05,.42); player.add(backpack);
 player.position.set(0,0,8); scene.add(player);
+let playerAnimator = null;
+loadOutOnParolePlayer(player).then(animator => { playerAnimator = animator; })
+  .catch(error => console.info('Optional Out on Parole player GLB unavailable; using fallback player.', error));
 
 const keys={};
 let trafficCar=null, driving=false;
@@ -156,6 +160,7 @@ function animate(){
       camera.position.lerp(target.clone().add(offset),1-Math.pow(.001,dt));camera.lookAt(target);
     } else {
       player.position.addScaledVector(direction,speed*dt);
+      playerAnimator?.update(dt, direction.lengthSq() > 0.001, sprint);
       player.position.x=THREE.MathUtils.clamp(player.position.x,-195,195);
       player.position.z=THREE.MathUtils.clamp(player.position.z,-195,195);
       if(direction.lengthSq()>.001)player.rotation.y=Math.atan2(direction.x,direction.z)+Math.PI;
