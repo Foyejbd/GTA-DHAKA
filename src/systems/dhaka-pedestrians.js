@@ -25,6 +25,16 @@ function makePerson(index){
   const armL=new THREE.Mesh(new THREE.CapsuleGeometry(.06,.32,3,6),skin);
   const armR=armL.clone();armL.position.set(-.29,1.08,0);armR.position.set(.29,1.08,0);root.add(armL,armR);
   root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+  // Ambient foot traffic follows short sidewalk loops between building corners.
+  const sidewalkWalkers=[];
+  for(let i=0;i<18;i++){
+    const gx=(i%5)-2,gz=(Math.floor(i/5)%3)-1;
+    const cx=gx*ROAD,cz=gz*ROAD,left=cx-14.5,right=cx+14.5,top=cz-14.5,bottom=cz+14.5;
+    const route=[new THREE.Vector3(left,0,top),new THREE.Vector3(right,0,top),new THREE.Vector3(right,0,bottom),new THREE.Vector3(left,0,bottom)];
+    const person=makePerson(id++),startIndex=i%4;
+    person.root.position.copy(route[startIndex]);scene.add(person.root);
+    sidewalkWalkers.push({...person,route,routeIndex:startIndex,progress:random(),speed:1+random()*.45,phase:random()*Math.PI*2});
+  }
   return {root,legL,legR,armL,armR};
 }
 
@@ -54,6 +64,23 @@ export function createDhakaPedestrians(scene,traffic){
   return {
     walkers,
     update(dt,time){
+      for(const w of sidewalkWalkers){
+        const from=w.route[w.routeIndex],nextIndex=(w.routeIndex+1)%w.route.length,to=w.route[nextIndex];
+        const blocked=traffic?.fleet?.some(v=>{
+          const dx=v.position.x-w.root.position.x,dz=v.position.z-w.root.position.z;
+          return dx*dx+dz*dz<4;
+        });
+        if(!blocked){
+          w.progress+=w.speed*dt/29;
+          if(w.progress>=1){w.progress=0;w.routeIndex=nextIndex;}
+          w.root.position.lerpVectors(from,to,w.progress);
+          const direction=to.clone().sub(from);
+          w.root.rotation.y=Math.atan2(direction.x,direction.z);
+          const stride=Math.sin(time*8+w.phase)*.42;
+          w.legL.rotation.x=stride;w.legR.rotation.x=-stride;
+          w.armL.rotation.x=-stride*.5;w.armR.rotation.x=stride*.5;
+        }
+      }
       for(const w of walkers){
         const red=phase(time,w.crossingAxis,w.offset)==='red';
         if(w.state==='waiting'){
