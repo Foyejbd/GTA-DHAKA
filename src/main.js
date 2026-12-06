@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { loadDhakaSedan, updateVehicle } from './systems/vehicle-loader.js';
 import { createDhakaTraffic } from './systems/dhaka-traffic.js';
 import { createDhakaPedestrians } from './systems/dhaka-pedestrians.js';
+import { createDhakaEnvironment } from './systems/dhaka-environment.js';
 import './style.css';
 
 const loading = document.querySelector('#loading');
@@ -92,6 +93,8 @@ for(let i=0;i<75;i++){
   const crown=new THREE.Mesh(new THREE.SphereGeometry(1.5+rand(),8,7),greenMat);
   crown.position.set(x,3.2,z); crown.castShadow=true; scene.add(crown);
 }
+
+createDhakaEnvironment(scene);
 
 const player=new THREE.Group();
 const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,5,8),mat(0x263b58));
