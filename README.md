@@ -1,4 +1,4 @@
-# GTA DHAKA — Dhanmondi Pedestrian Alpha 0.7
+# GTA DHAKA — Animated Pedestrian Pipeline Alpha 0.8
 
 Three.js browser prototype for PC and Android browsers. This milestone adds a Bangladesh-inspired mixed-traffic layer to the procedural Dhanmondi district.
 
@@ -39,12 +39,27 @@ https://models.imageto3dapp.com/models/IIfJO7nsUvNt_5KHR1qU1g.glb
 
 The model has **not yet been committed into this repository** because the runtime could not retrieve the binary file. Download it and place it at `public/assets/vehicles/bangladesh-cng.glb` before integration. The current traffic fleet uses procedural meshes, so the game remains playable without that GLB.
 
+
+## Optional animated pedestrian model
+The game looks for this file:
+
+`public/assets/characters/dhaka-pedestrian.glb`
+
+The GLB should contain:
+- One humanoid character with a working skeleton.
+- Embedded animation clips. A clip name containing `walk`, `run` or `locomotion` is used for walking; a clip containing `idle` or `stand` is used while waiting.
+- Y-up orientation, with the character standing upright.
+
+The model is optional. If it is absent or fails to load, the procedural pedestrians remain active.
+
+A suitable CC0 starting point is [Quaternius Universal Base Characters](https://quaternius.com/packs/universalbasecharacters.html), which provides rigged humanoid models. The base-character pack itself is not an animation pack. The [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html) provides separate humanoid animation clips; they must be exported/retargeted onto a compatible character and combined into a GLB before this game can use them directly. Check the creator's pack pages and license when downloading. <https://quaternius.com/packs/universalbasecharacters.html>
+
 ## Important limitations
 This is a playable prototype, not a finished realistic city simulation.
 - The district is procedural and Dhaka-inspired, not a geospatially accurate Dhanmondi map.
 - Traffic routes are simple loops, not a complete lane graph. Junction timing is illustrative and does not yet implement full signal phases per approach.
 - Vehicles do not yet have collision avoidance, realistic suspension, passenger animations, honking logic or pathfinding.
-- Pedestrian characters are procedural low-detail placeholders, not rigged animated GLB people.\n- Sidewalk walkers use simple rectangular waypoint loops, not navigation-mesh pathfinding.\n- Pedestrian AI is limited to selected zebra crossings; it is not city-wide sidewalk pathfinding or a complete collision-avoidance system.
+- The optional animated GLB pipeline is implemented, but no character GLB is bundled yet. Without that file, pedestrians remain procedural placeholders.\n- Sidewalk walkers use simple rectangular waypoint loops, not navigation-mesh pathfinding.\n- Pedestrian AI is limited to selected zebra crossings; it is not city-wide sidewalk pathfinding or a complete collision-avoidance system.
 - CNG/rickshaw/bus models are procedural placeholders until dedicated licensed GLB assets are integrated.
 - The generated CNG GLB is a single object. Image-to-3D is suitable for one object per generation, not a full multi-vehicle street scene in one pass.
 - Native Android APK packaging, save/load, story missions, combat, police, voice acting and multiplayer remain future work.
