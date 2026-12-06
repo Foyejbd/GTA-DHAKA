@@ -264,7 +264,7 @@ export function createDhakaPedestrians(scene, traffic) {
             walker.idleAction?.stop();
             walker.walkAction.reset().play();
           }
-        } else if (walker.walkAction?.isRunning()) {
+        } else if (walker.walkAction?.isRunning() || walker.jogAction?.isRunning()) {
           walker.walkAction.fadeOut(0.15);
           walker.jogAction?.fadeOut(0.15);
           walker.idleAction?.reset().fadeIn(0.15).play();
