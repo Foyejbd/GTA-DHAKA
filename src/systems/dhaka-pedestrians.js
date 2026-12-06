@@ -5,6 +5,8 @@ import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 const ROAD = 38;
 const SIGNAL_CYCLE = 20;
 const PEDESTRIAN_MODEL_URL = '/assets/characters/ual1-standard.glb';
+const SIDEWALK_TRAFFIC_RADIUS_SQ = 16;
+const CROSSING_TRAFFIC_RADIUS_SQ = 30.25;
 const skinColors = [0xb97855, 0x8d5a42, 0xd09a70, 0x9b684e];
 const shirtColors = [0x285b83, 0x9c3d32, 0x3d754f, 0xb18a36, 0x5b4b78, 0x3b4148];
 const material = color => new THREE.MeshStandardMaterial({ color, roughness: 0.88 });
@@ -134,10 +136,12 @@ function loadAnimatedPedestrian(scene, walkers) {
             clips.find(clip => clip.name === 'Walk_Loop') ||
             clips.find(clip => /walk|run|locomotion/i.test(clip.name)) ||
             clips[0];
+          const jogClip = clips.find(clip => clip.name === 'Jog_Fwd_Loop' || /jog/i.test(clip.name));
           const idleClip =
             clips.find(clip => clip.name === 'Idle_Loop') ||
             clips.find(clip => /idle|stand/i.test(clip.name));
           walker.walkAction = walker.mixer.clipAction(walkClip);
+          walker.jogAction = jogClip ? walker.mixer.clipAction(jogClip) : null;
           walker.idleAction = idleClip ? walker.mixer.clipAction(idleClip) : null;
 
           if (walker.state === 'crossing' || walker.isSidewalkWalker) {
@@ -238,7 +242,7 @@ export function createDhakaPedestrians(scene, traffic) {
         const nextIndex = (walker.routeIndex + 1) % walker.route.length;
         const to = walker.route[nextIndex];
 
-        if (!isTrafficNear(traffic, walker.root.position, 4)) {
+        if (!isTrafficNear(traffic, walker.root.position, SIDEWALK_TRAFFIC_RADIUS_SQ)) {
           walker.progress += walker.speed * dt / 29;
           if (walker.progress >= 1) {
             walker.progress = 0;
@@ -249,12 +253,20 @@ export function createDhakaPedestrians(scene, traffic) {
           const direction = to.clone().sub(from);
           walker.root.rotation.y = Math.atan2(direction.x, direction.z);
           animateFallbackWalker(walker, time);
-          if (walker.walkAction && !walker.walkAction.isRunning()) {
+          const desiredAction = walker.speed > 1.38 ? walker.jogAction : walker.walkAction;
+          const otherAction = desiredAction === walker.jogAction ? walker.walkAction : walker.jogAction;
+          if (desiredAction && !desiredAction.isRunning()) {
+            otherAction?.fadeOut(0.12);
+            walker.idleAction?.fadeOut(0.12);
+            desiredAction.reset().fadeIn(0.12).play();
+          }
+          if (walker.walkAction && !walker.walkAction.isRunning() && !walker.jogAction?.isRunning()) {
             walker.idleAction?.stop();
             walker.walkAction.reset().play();
           }
         } else if (walker.walkAction?.isRunning()) {
           walker.walkAction.fadeOut(0.15);
+          walker.jogAction?.fadeOut(0.15);
           walker.idleAction?.reset().fadeIn(0.15).play();
         }
       }
@@ -275,7 +287,7 @@ export function createDhakaPedestrians(scene, traffic) {
           continue;
         }
 
-        if (!isTrafficNear(traffic, walker.root.position, 5.5)) {
+        if (!isTrafficNear(traffic, walker.root.position, CROSSING_TRAFFIC_RADIUS_SQ)) {
           walker.progress = Math.min(1, walker.progress + walker.speed * dt / 18.4);
           walker.root.position.lerpVectors(walker.from, walker.to, walker.progress);
           const direction = walker.to.clone().sub(walker.from);
@@ -287,6 +299,7 @@ export function createDhakaPedestrians(scene, traffic) {
           walker.state = 'waiting';
           walker.wait = 2.5 + (walker.phase % 2);
           walker.walkAction?.fadeOut(0.15);
+          walker.jogAction?.fadeOut(0.15);
           walker.idleAction?.reset().fadeIn(0.15).play();
           const previousStart = walker.from.clone();
           walker.from.copy(walker.to);
