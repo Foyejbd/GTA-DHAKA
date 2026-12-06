@@ -50,7 +50,7 @@ The procedural streetscape adds:
 - Streetlights with warm point lights, utility poles and overhead cable runs.
 - Bengali neighborhood/road signs and roadside tree guards.
 
-The streetscape is inspired by the mixed residential-retail character documented around Dhanmondi Road 27, including pharmacies, bookshops, restaurants, electronics/mobile shops, tea stalls and juice bars. It is a procedural interpretation, not a geospatially accurate reconstruction. References: [Dhanmondi retail study](https://www.scirp.org/pdf/oalibj_2022090915183694.pdf) and [Dhaka neighborhood retailing study](https://www.bip.org.bd/admin/uploads/member-publication/2021/MP--86fbfb4889f8fbfb4889f8fbfb4889f8.pdf).
+The streetscape is inspired by the mixed residential-retail character documented around Dhanmondi Road 27, including pharmacies, bookshops, restaurants, electronics/mobile shops, tea stalls and juice bars. It is a procedural interpretation, not a geospatially accurate reconstruction. References: [Dhanmondi retail study](https://www.scirp.org/pdf/oalibj_2022090915183694.pdf) and [Dhaka neighborhood retailing study](https://www.bip.org.bd/admin/uploads/member-publication/2021/MP--86fbfb4889.pdf).
 
 ## Optional animated pedestrian model
 The game looks for this file:
