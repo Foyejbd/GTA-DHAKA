@@ -1,7 +1,11 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-const CNG_MODEL_URL = '/assets/vehicles/dhaka-cng.glb';
+const OPTIONAL_VEHICLE_MODELS = [
+  { kind: 'CNG', url: '/assets/vehicles/dhaka-cng.glb', length: 2.2 },
+  { kind: 'Cycle rickshaw', url: '/assets/vehicles/dhaka-cycle-rickshaw.glb', length: 2.05 },
+  { kind: 'Battery rickshaw', url: '/assets/vehicles/dhaka-battery-rickshaw.glb', length: 1.9 }
+];
 
 const mat = (color, roughness=.78, metalness=0) => new THREE.MeshStandardMaterial({color,roughness,metalness});
 const paint = {
@@ -123,7 +127,7 @@ export function createDhakaTraffic(scene){
   }
 
   const fleet=[];
-  const cngPlaceholders=[];
+  const optionalPlaceholders=new Map(OPTIONAL_VEHICLE_MODELS.map(asset=>[asset.kind,[]]));
   const specs=[
     {type:'CNG',factory:makeCNG,count:8,speed:5.0},
     {type:'Cycle rickshaw',factory:makeRickshaw,count:7,speed:2.2},
@@ -145,7 +149,7 @@ export function createDhakaTraffic(scene){
       stopped:false,waitingAt:null
     };
     scene.add(vehicle);fleet.push(vehicle);
-    if(spec.type==='CNG')cngPlaceholders.push(vehicle);
+    optionalPlaceholders.get(spec.type)?.push(vehicle);
     n++;
   }
 
@@ -166,34 +170,38 @@ export function createDhakaTraffic(scene){
     return state!=='green'&&distance<12.5;
   }
 
-  // Optional licensed/creator-provided CNG GLB. The procedural fleet remains the fallback.
-  new GLTFLoader().load(CNG_MODEL_URL, gltf => {
-    const source=gltf.scene;
-    const bounds=new THREE.Box3().setFromObject(source);
-    const size=bounds.getSize(new THREE.Vector3());
-    const center=bounds.getCenter(new THREE.Vector3());
-    const length=Math.max(size.x,size.z,0.001);
-    const scale=2.15/length;
-    source.position.sub(center);
-    source.scale.setScalar(scale);
-    source.position.y-=bounds.min.y*scale;
-    source.traverse(object=>{
-      if(object.isMesh){object.castShadow=true;object.receiveShadow=true;}
+  // Optional GLB models replace only their matching vehicle types. Each type keeps a procedural fallback.
+  for(const asset of OPTIONAL_VEHICLE_MODELS){
+    const placeholders=optionalPlaceholders.get(asset.kind) || [];
+    if(!placeholders.length)continue;
+    new GLTFLoader().load(asset.url, gltf => {
+      const source=gltf.scene;
+      const bounds=new THREE.Box3().setFromObject(source);
+      const size=bounds.getSize(new THREE.Vector3());
+      const center=bounds.getCenter(new THREE.Vector3());
+      const footprint=Math.max(size.x,size.z,0.001);
+      const scale=asset.length/footprint;
+      source.position.sub(center);
+      source.scale.setScalar(scale);
+      source.position.y-=bounds.min.y*scale;
+      source.traverse(object=>{
+        if(object.isMesh){object.castShadow=true;object.receiveShadow=true;}
+      });
+      for(const placeholder of placeholders){
+        const model=source.clone(true);
+        model.position.copy(placeholder.position);
+        model.rotation.copy(placeholder.rotation);
+        model.userData={...placeholder.userData,modelLoaded:true};
+        scene.remove(placeholder);
+        const index=fleet.indexOf(placeholder);
+        if(index!==-1)fleet[index]=model;
+        scene.add(model);
+      }
+      console.info(`Dhaka ${asset.kind} GLB loaded.`);
+    }, undefined, error => {
+      console.info(`Optional ${asset.kind} GLB unavailable; procedural vehicles remain active.`,error);
     });
-    for(const placeholder of cngPlaceholders){
-      const model=source.clone(true);
-      model.position.copy(placeholder.position);
-      model.rotation.copy(placeholder.rotation);
-      model.userData={...placeholder.userData,modelLoaded:true};
-      scene.remove(placeholder);
-      const index=fleet.indexOf(placeholder);
-      if(index!==-1)fleet[index]=model;
-      scene.add(model);
-    }
-    console.info('Dhaka CNG GLB loaded.');
-  }, undefined, error => {
-    console.info('Optional Dhaka CNG GLB unavailable; procedural CNG vehicles remain active.',error);
-  });
+  }
 
   return {
     fleet,signals,
