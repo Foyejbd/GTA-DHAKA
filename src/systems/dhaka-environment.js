@@ -120,7 +120,7 @@ function makeFootpathDetails(scene){
     const p=road*38;
     for(const side of [-1,1]){
       // Existing footpath slab is 3m wide, with subtle paving seams.
-      for(let t=-190;t<200;t+=4){
+      for(let t=-190;t<200;t+=12){
         const x=p+side*8.7,z=t;
         const seam=addBox(scene,.045,.025,3,tileAlt,x,.205,z);
         seam.castShadow=false;
