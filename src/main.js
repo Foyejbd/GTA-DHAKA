@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { loadDhakaSedan, updateVehicle } from './systems/vehicle-loader.js';
+import { createDhakaTraffic } from './systems/dhaka-traffic.js';
 import './style.css';
 
 const loading = document.querySelector('#loading');
@@ -30,6 +31,7 @@ sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.camera.left = -100; sun.shadow.camera.right = 100;
 sun.shadow.camera.top = 100; sun.shadow.camera.bottom = -100;
 scene.add(sun);
+const dhakaTraffic = createDhakaTraffic(scene);
 
 const mat = (color, roughness=0.9) => new THREE.MeshStandardMaterial({color, roughness});
 const groundMat = mat(0x777b70);
@@ -132,6 +134,7 @@ let frames=0, fpsTime=0;
 function animate(){
   requestAnimationFrame(animate);
   const dt=Math.min(clock.getDelta(),.04);
+  dhakaTraffic.update(dt, clock.elapsedTime);
   if(startScreen.style.display==='none'){
     let forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y;
     let side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x;
