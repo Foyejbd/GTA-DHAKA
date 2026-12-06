@@ -33,7 +33,7 @@ function makePerson(index){
     const route=[new THREE.Vector3(left,0,top),new THREE.Vector3(right,0,top),new THREE.Vector3(right,0,bottom),new THREE.Vector3(left,0,bottom)];
     const person=makePerson(id++),startIndex=i%4;
     person.root.position.copy(route[startIndex]);scene.add(person.root);
-    sidewalkWalkers.push({...person,route,routeIndex:startIndex,progress:random(),speed:1+random()*.45,phase:random()*Math.PI*2});
+    sidewalkWalkers.push({...person,route,routeIndex:startIndex,progress:0,speed:1+random()*.45,phase:random()*Math.PI*2});
   }
   return {root,legL,legR,armL,armR};
 }
