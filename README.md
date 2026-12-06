@@ -62,7 +62,7 @@ Both uploaded Quaternius packs state CC0 1.0 in their included license files. Ke
 
 The pedestrian system can fall back to procedural characters if the animation GLB is not installed.
 
-The generated Bangladesh-style CNG model is not bundled in this repository yet. The current traffic fleet uses procedural meshes, so the game remains playable without it.
+The CNG traffic loader optionally looks for `public/assets/vehicles/dhaka-cng.glb`. To enable a custom CNG model, place a GLB at that exact path. The loader scales it to a compact auto-rickshaw footprint and replaces the procedural CNG vehicles after the model loads. If the file is absent or fails to load, the procedural CNG fleet remains active. Make sure you have permission to use and redistribute any model you add.
 
 ## Important limitations
 
@@ -81,6 +81,6 @@ This is a playable prototype, not a finished realistic city simulation.
 
 1. Test the animated pedestrian GLB in the live browser build.
 2. Retarget the animation library to the separate Universal Base Characters if distinct character appearances are required.
-3. Replace procedural traffic vehicles with dedicated licensed GLB assets.
+3. Add a dedicated cycle-rickshaw and battery-rickshaw GLB loader using the same optional-asset fallback pattern.
 4. Replace loop traffic with a lane graph and more complete junction signal control.
 5. Profile and tune for low-end Android devices.
