@@ -27,3 +27,11 @@ The production site is generated in `dist/`.
 Version 0.1 is a greybox prototype with procedural placeholder buildings and a temporary player. Real Dhaka map data, optimized GLB assets, vehicles, NPCs, missions and Bangla voice systems are planned milestones.
 
 Check licences for all third-party assets and data. OpenStreetMap data requires ODbL attribution and compliance.
+
+
+## Vehicle integration (Alpha 0.2)
+- Added a reusable GLTFLoader-based sedan loader in `src/systems/vehicle-loader.js`.
+- Press **E** near the parked sedan to enter or exit.
+- WASD / arrow keys control the car while driving.
+- If the GLB is not present, the game creates a procedural fallback sedan.
+- To use the supplied model, copy `generic-passenger-car-pack.glb` to `public/assets/vehicles/generic-passenger-car-pack.glb`. The large binary model is distributed separately and is not committed to this source update.
