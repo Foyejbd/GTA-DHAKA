@@ -62,7 +62,13 @@ Both uploaded Quaternius packs state CC0 1.0 in their included license files. Ke
 
 The pedestrian system can fall back to procedural characters if the animation GLB is not installed.
 
-The CNG traffic loader optionally looks for `public/assets/vehicles/dhaka-cng.glb`. To enable a custom CNG model, place a GLB at that exact path. The loader scales it to a compact auto-rickshaw footprint and replaces the procedural CNG vehicles after the model loads. If the file is absent or fails to load, the procedural CNG fleet remains active. Make sure you have permission to use and redistribute any model you add.
+The traffic loader supports optional GLB replacements for three vehicle types. Place your models at these exact paths:
+
+- CNG: `public/assets/vehicles/dhaka-cng.glb`
+- Cycle rickshaw: `public/assets/vehicles/dhaka-cycle-rickshaw.glb`
+- Battery/e-rickshaw: `public/assets/vehicles/dhaka-battery-rickshaw.glb`
+
+Each model is scaled to a compact vehicle footprint and replaces only its matching procedural vehicles after loading. Missing or invalid files leave that vehicle type's procedural fleet active. The GLB should face forward along its local negative Z axis, with the wheels and body included in one scene. Make sure you have permission to use and redistribute any model you add.
 
 ## Important limitations
 
@@ -81,6 +87,6 @@ This is a playable prototype, not a finished realistic city simulation.
 
 1. Test the animated pedestrian GLB in the live browser build.
 2. Retarget the animation library to the separate Universal Base Characters if distinct character appearances are required.
-3. Add a dedicated cycle-rickshaw and battery-rickshaw GLB loader using the same optional-asset fallback pattern.
+3. Add vehicle wheel animation and more realistic acceleration/braking to the mixed traffic fleet.
 4. Replace loop traffic with a lane graph and more complete junction signal control.
 5. Profile and tune for low-end Android devices.
