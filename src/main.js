@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { loadDhakaSedan, updateVehicle } from './systems/vehicle-loader.js';
 import './style.css';
 
 const loading = document.querySelector('#loading');
@@ -98,7 +99,9 @@ backpack.position.set(0,1.05,.42); player.add(backpack);
 player.position.set(0,0,8); scene.add(player);
 
 const keys={};
-addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='KeyR')player.position.set(0,0,8);});
+let trafficCar=null, driving=false;
+loadDhakaSedan(scene).then(car=>{trafficCar=car;car.position.set(7,0,8);car.rotation.y=Math.PI;}).catch(console.error);
+addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='KeyR'&&!driving)player.position.set(0,0,8);if(e.code==='KeyE'&&trafficCar){if(driving){driving=false;player.visible=true;player.position.copy(trafficCar.position).add(new THREE.Vector3(2,0,0));}else if(player.position.distanceTo(trafficCar.position)<6){driving=true;player.visible=false;}}});
 addEventListener('keyup',e=>keys[e.code]=false);
 let yaw=0, pitch=-0.16, pointerLocked=false, running=false;
 renderer.domElement.addEventListener('click',()=>{if(!isTouch()) renderer.domElement.requestPointerLock?.();});
@@ -137,15 +140,22 @@ function animate(){
     const direction=new THREE.Vector3(side,0,-forward);
     if(direction.lengthSq()>1)direction.normalize();
     direction.applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
-    player.position.addScaledVector(direction,speed*dt);
-    player.position.x=THREE.MathUtils.clamp(player.position.x,-195,195);
-    player.position.z=THREE.MathUtils.clamp(player.position.z,-195,195);
-    if(direction.lengthSq()>.001)player.rotation.y=Math.atan2(direction.x,direction.z)+Math.PI;
-    const target=new THREE.Vector3(player.position.x,player.position.y+1.35,player.position.z);
-    const distance=7.2;
-    const offset=new THREE.Vector3(Math.sin(yaw)*distance,2.7,Math.cos(yaw)*distance);
-    camera.position.lerp(target.clone().add(offset),1-Math.pow(.001,dt));
-    camera.lookAt(target.x,target.y+pitch*5,target.z);
+    if(driving && trafficCar){
+      updateVehicle(trafficCar,{forward:forward>.1,backward:forward<-.1,left:side<-.1,right:side>.1},dt);
+      const target=trafficCar.position.clone().add(new THREE.Vector3(0,1.6,0));
+      const offset=new THREE.Vector3(Math.sin(trafficCar.rotation.y)*9,3.4,Math.cos(trafficCar.rotation.y)*9);
+      camera.position.lerp(target.clone().add(offset),1-Math.pow(.001,dt));camera.lookAt(target);
+    } else {
+      player.position.addScaledVector(direction,speed*dt);
+      player.position.x=THREE.MathUtils.clamp(player.position.x,-195,195);
+      player.position.z=THREE.MathUtils.clamp(player.position.z,-195,195);
+      if(direction.lengthSq()>.001)player.rotation.y=Math.atan2(direction.x,direction.z)+Math.PI;
+      const target=new THREE.Vector3(player.position.x,player.position.y+1.35,player.position.z);
+      const distance=7.2;
+      const offset=new THREE.Vector3(Math.sin(yaw)*distance,2.7,Math.cos(yaw)*distance);
+      camera.position.lerp(target.clone().add(offset),1-Math.pow(.001,dt));
+      camera.lookAt(target.x,target.y+pitch*5,target.z);
+    }
   } else {
     camera.position.set(0,85,115);camera.lookAt(0,0,0);
   }
