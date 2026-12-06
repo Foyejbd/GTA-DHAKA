@@ -1,0 +1,85 @@
+import * as THREE from 'three';
+
+const ROAD = 38;
+const CYCLE = 20;
+const skinColors = [0xb97855,0x8d5a42,0xd09a70,0x9b684e];
+const shirtColors = [0x285b83,0x9c3d32,0x3d754f,0xb18a36,0x5b4b78,0x3b4148];
+const mat = color => new THREE.MeshStandardMaterial({color,roughness:.88});
+
+function phase(time,axis,offset){
+  const t=((time+offset+(axis==='z'?10:0))%CYCLE+CYCLE)%CYCLE;
+  if(t<8)return 'green';
+  if(t<10)return 'amber';
+  return 'red';
+}
+function makePerson(index){
+  const root=new THREE.Group(),skin=mat(skinColors[index%skinColors.length]);
+  const shirt=mat(shirtColors[index%shirtColors.length]);
+  const pants=mat(index%2?0x242b35:0x4b4a45);
+  const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.48,4,7),shirt);
+  torso.position.y=1.05;root.add(torso);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),skin);
+  head.position.y=1.52;root.add(head);
+  const legL=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.38,3,6),pants);
+  const legR=legL.clone();legL.position.set(-.11,.48,0);legR.position.set(.11,.48,0);root.add(legL,legR);
+  const armL=new THREE.Mesh(new THREE.CapsuleGeometry(.06,.32,3,6),skin);
+  const armR=armL.clone();armL.position.set(-.29,1.08,0);armR.position.set(.29,1.08,0);root.add(armL,armR);
+  root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+  return {root,legL,legR,armL,armR};
+}
+
+export function createDhakaPedestrians(scene,traffic){
+  const walkers=[];let seed=90317;
+  const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+  let id=0;
+  for(let gx=-2;gx<=2;gx++)for(let gz=-2;gz<=2;gz++){
+    if((gx+gz)%2!==0)continue;
+    for(let n=0;n<2;n++){
+      const crossingAxis=n===0?'x':'z',person=makePerson(id++);
+      const offset=((gx*17+gz*29+90)%CYCLE+CYCLE)%CYCLE;
+      const sign=random()<.5?-1:1,along=random()<.5?-1:1;
+      const junctionX=gx*ROAD,junctionZ=gz*ROAD;
+      const start=crossingAxis==='x'
+        ?new THREE.Vector3(junctionX+along*5.8,0,junctionZ-sign*9.2)
+        :new THREE.Vector3(junctionX-sign*9.2,0,junctionZ+along*5.8);
+      const end=crossingAxis==='x'
+        ?new THREE.Vector3(start.x,0,junctionZ+sign*9.2)
+        :new THREE.Vector3(junctionX+sign*9.2,0,start.z);
+      person.root.position.copy(start);scene.add(person.root);
+      walkers.push({...person,crossingAxis,offset,sign,along,junctionX,junctionZ,
+        state:'waiting',wait:random()*4,progress:0,speed:1.15+random()*.35,
+        phase:random()*Math.PI*2,from:start.clone(),to:end.clone()});
+    }
+  }
+  return {
+    walkers,
+    update(dt,time){
+      for(const w of walkers){
+        const red=phase(time,w.crossingAxis,w.offset)==='red';
+        if(w.state==='waiting'){
+          w.wait=Math.max(0,w.wait-dt);
+          if(w.wait===0&&red){w.state='crossing';w.progress=0;}
+          w.root.position.y=Math.sin(time*2+w.phase)*.025;
+        }else{
+          const blocked=traffic?.fleet?.some(v=>{
+            const dx=v.position.x-w.root.position.x,dz=v.position.z-w.root.position.z;
+            return dx*dx+dz*dz<5.5;
+          });
+          if(!blocked){
+            w.progress=Math.min(1,w.progress+w.speed*dt/18.4);
+            w.root.position.lerpVectors(w.from,w.to,w.progress);
+            const direction=w.to.clone().sub(w.from);
+            w.root.rotation.y=Math.atan2(direction.x,direction.z);
+            const stride=Math.sin(time*9+w.phase)*.48;
+            w.legL.rotation.x=stride;w.legR.rotation.x=-stride;
+            w.armL.rotation.x=-stride*.55;w.armR.rotation.x=stride*.55;
+          }
+          if(w.progress>=1){
+            w.state='waiting';w.wait=2.5+w.phase%2;
+            const oldFrom=w.from.clone();w.from.copy(w.to);w.to.copy(oldFrom);w.progress=0;
+          }
+        }
+      }
+    }
+  };
+}
