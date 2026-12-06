@@ -41,6 +41,10 @@ npm run preview
 
 The streetscape is a procedural interpretation of Dhanmondi's mixed residential-retail character, not a geospatially accurate reconstruction.
 
+## Out on Parole player character
+
+The player loader accepts a prepared Quaternius male character exported from the Out on Parole pipeline at `public/assets/characters/outonparole-player.glb`. Include the `Idle_Loop`, `Walk_Loop`, and `Jog_Fwd_Loop` clips for idle, walking, and sprint animation. The loader scales the model to approximately 1.8 m and disables character shadow casting for better mobile performance. If the GLB is missing, the temporary player remains visible. The Out on Parole repository contains the preparation code, not the finished GLB binary. Its `tools/prep_chars.py` requires the separately downloaded Universal Base Characters Standard and Universal Animation Library packs.
+
 ## Animated pedestrian asset setup
 
 The pedestrian loader now targets the supplied Quaternius Universal Animation Library model:
