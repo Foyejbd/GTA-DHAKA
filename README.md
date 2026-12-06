@@ -1,4 +1,4 @@
-# GTA DHAKA — Animated Pedestrian Pipeline Alpha 0.8
+# GTA DHAKA — Dhanmondi Environment Alpha 0.9
 
 Three.js browser prototype for PC and Android browsers. This milestone adds a Bangladesh-inspired mixed-traffic layer to the procedural Dhanmondi district.
 
@@ -40,6 +40,18 @@ https://models.imageto3dapp.com/models/IIfJO7nsUvNt_5KHR1qU1g.glb
 The model has **not yet been committed into this repository** because the runtime could not retrieve the binary file. Download it and place it at `public/assets/vehicles/bangladesh-cng.glb` before integration. The current traffic fleet uses procedural meshes, so the game remains playable without that GLB.
 
 
+
+## Dhanmondi environment upgrade
+The procedural streetscape adds:
+- Bangla/English shopfronts for pharmacy, mobile accessories, tea, grocery, stationery, restaurant, mobile recharge and fruit shops.
+- Roadside tea stalls with kettle, cups, jars, counter, canopy and stools.
+- Textured shop awnings, display counters and signboards rendered with browser canvas.
+- Footpath paving seams, tactile paving strips, curb/drain details and roadside bins.
+- Streetlights with warm point lights, utility poles and overhead cable runs.
+- Bengali neighborhood/road signs and roadside tree guards.
+
+The streetscape is inspired by the mixed residential-retail character documented around Dhanmondi Road 27, including pharmacies, bookshops, restaurants, electronics/mobile shops, tea stalls and juice bars. It is a procedural interpretation, not a geospatially accurate reconstruction. References: [Dhanmondi retail study](https://www.scirp.org/pdf/oalibj_2022090915183694.pdf) and [Dhaka neighborhood retailing study](https://www.bip.org.bd/admin/uploads/member-publication/2021/MP--86fbfb4889f8fbfb4889f8fbfb4889f8.pdf).
+
 ## Optional animated pedestrian model
 The game looks for this file:
 
@@ -56,7 +68,7 @@ A suitable CC0 starting point is [Quaternius Universal Base Characters](https://
 
 ## Important limitations
 This is a playable prototype, not a finished realistic city simulation.
-- The district is procedural and Dhaka-inspired, not a geospatially accurate Dhanmondi map.
+- The district and new streetscape are procedural and Dhaka-inspired, not a geospatially accurate Dhanmondi map. Signboard Bengali text depends on a Bengali-capable font being available on the device.
 - Traffic routes are simple loops, not a complete lane graph. Junction timing is illustrative and does not yet implement full signal phases per approach.
 - Vehicles do not yet have collision avoidance, realistic suspension, passenger animations, honking logic or pathfinding.
 - The optional animated GLB pipeline is implemented, but no character GLB is bundled yet. Without that file, pedestrians remain procedural placeholders.\n- Sidewalk walkers use simple rectangular waypoint loops, not navigation-mesh pathfinding.\n- Pedestrian AI is limited to selected zebra crossings; it is not city-wide sidewalk pathfinding or a complete collision-avoidance system.
