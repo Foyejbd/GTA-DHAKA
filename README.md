@@ -1,37 +1,57 @@
-# GTA DHAKA Web Prototype
+# GTA DHAKA — Dhanmondi Traffic Alpha 0.4
 
-Three.js browser-playable open-world Dhaka game prototype for desktop and Android browsers.
+Three.js browser prototype for PC and Android browsers. This milestone adds a Bangladesh-inspired mixed-traffic layer to the procedural Dhanmondi district.
 
-## Development
-
-Requirements: Node.js 20.19+ or 22.12+ and npm.
+## Run locally
+Requires Node.js 20+.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Build for hosting:
+Build and preview:
 
 ```bash
 npm run build
+npm run preview
 ```
 
-The production site is generated in `dist/`.
-
 ## Controls
-- PC: WASD / arrows to move, Shift to run, mouse to look, R to reset.
-- Android: touch joystick, RUN and LOOK buttons.
+- WASD / arrow keys: walk or drive
+- Mouse: camera look
+- E: enter / exit the sedan
+- Shift: sprint
+- R: reset player position
+- Android: on-screen joystick and action buttons
 
-## Status
-Version 0.1 is a greybox prototype with procedural placeholder buildings and a temporary player. Real Dhaka map data, optimized GLB assets, vehicles, NPCs, missions and Bangla voice systems are planned milestones.
+## Traffic milestone
+- Procedural CNG auto-rickshaw, cycle rickshaw, battery/e-rickshaw and city bus prototypes.
+- Mixed traffic fleet with different vehicle sizes and speeds.
+- 3-phase traffic lights (red, amber, green) at generated junctions.
+- Zebra pedestrian crossing markings at junctions.
+- Basic signal-aware stopping behaviour for prototype traffic.
+- Existing player controller, passenger sedan, pedestrians and mission marker remain in the prototype.
 
-Check licences for all third-party assets and data. OpenStreetMap data requires ODbL attribution and compliance.
+## 3D asset generated
+A single Bangladesh-style green CNG auto-rickshaw model was generated using the connected Image to 3D service (Trellis 2 Pro). Download it here:
+https://models.imageto3dapp.com/models/IIfJO7nsUvNt_5KHR1qU1g.glb
 
+The model has **not yet been committed into this repository** because the runtime could not retrieve the binary file. Download it and place it at `public/assets/vehicles/bangladesh-cng.glb` before integration. The current traffic fleet uses procedural meshes, so the game remains playable without that GLB.
 
-## Vehicle integration (Alpha 0.2)
-- Added a reusable GLTFLoader-based sedan loader in `src/systems/vehicle-loader.js`.
-- Press **E** near the parked sedan to enter or exit.
-- WASD / arrow keys control the car while driving.
-- If the GLB is not present, the game creates a procedural fallback sedan.
-- To use the supplied model, copy `generic-passenger-car-pack.glb` to `public/assets/vehicles/generic-passenger-car-pack.glb`. The large binary model is distributed separately and is not committed to this source update.
+## Important limitations
+This is a playable prototype, not a finished realistic city simulation.
+- The district is procedural and Dhaka-inspired, not a geospatially accurate Dhanmondi map.
+- Traffic routes are simple loops, not a complete lane graph. Junction timing is illustrative and does not yet implement full signal phases per approach.
+- Vehicles do not yet have collision avoidance, realistic suspension, passenger animations, honking logic or pathfinding.
+- Pedestrian crossings are visual markings; pedestrian crossing AI is not yet implemented.
+- CNG/rickshaw/bus models are procedural placeholders until dedicated licensed GLB assets are integrated.
+- The generated CNG GLB is a single object. Image-to-3D is suitable for one object per generation, not a full multi-vehicle street scene in one pass.
+- Native Android APK packaging, save/load, story missions, combat, police, voice acting and multiplayer remain future work.
+
+## Next steps
+1. Integrate the generated CNG GLB and create separate 3D assets for cycle rickshaw, battery rickshaw and bus.
+2. Replace loop traffic with a lane graph and junction signal controller.
+3. Add pedestrian pathfinding, crossing phases and collision avoidance.
+4. Replace procedural district blocks with licensed Dhanmondi map/building data and proper attribution.
+5. Profile and tune for low-end Android devices.
