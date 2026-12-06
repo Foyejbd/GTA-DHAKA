@@ -1,4 +1,4 @@
-# GTA DHAKA — Dhanmondi Pedestrian Alpha 0.6
+# GTA DHAKA — Dhanmondi Pedestrian Alpha 0.7
 
 Three.js browser prototype for PC and Android browsers. This milestone adds a Bangladesh-inspired mixed-traffic layer to the procedural Dhanmondi district.
 
@@ -44,7 +44,7 @@ This is a playable prototype, not a finished realistic city simulation.
 - The district is procedural and Dhaka-inspired, not a geospatially accurate Dhanmondi map.
 - Traffic routes are simple loops, not a complete lane graph. Junction timing is illustrative and does not yet implement full signal phases per approach.
 - Vehicles do not yet have collision avoidance, realistic suspension, passenger animations, honking logic or pathfinding.
-- Pedestrian characters are procedural low-detail placeholders, not rigged animated GLB people.\n- Pedestrian AI is limited to selected zebra crossings; it is not city-wide sidewalk pathfinding or a complete collision-avoidance system.
+- Pedestrian characters are procedural low-detail placeholders, not rigged animated GLB people.\n- Sidewalk walkers use simple rectangular waypoint loops, not navigation-mesh pathfinding.\n- Pedestrian AI is limited to selected zebra crossings; it is not city-wide sidewalk pathfinding or a complete collision-avoidance system.
 - CNG/rickshaw/bus models are procedural placeholders until dedicated licensed GLB assets are integrated.
 - The generated CNG GLB is a single object. Image-to-3D is suitable for one object per generation, not a full multi-vehicle street scene in one pass.
 - Native Android APK packaging, save/load, story missions, combat, police, voice acting and multiplayer remain future work.
