@@ -31,6 +31,7 @@ npm run preview
 
 - Procedural CNG auto-rickshaw, cycle rickshaw, battery/e-rickshaw and city bus prototypes.
 - Mixed traffic fleet with different vehicle sizes and speeds.
+- Traffic wheels rotate while vehicles move; signal approaches use gradual braking and acceleration instead of instant stopping.
 - 3-phase traffic lights and signal-aware stopping behaviour at generated junctions.
 - Zebra pedestrian crossings and selected signal-aware crossing pedestrians.
 - Bangla/English shopfronts for pharmacy, mobile accessories, tea, grocery, stationery, restaurant, mobile recharge and fruit shops.
