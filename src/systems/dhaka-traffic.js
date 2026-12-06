@@ -22,7 +22,7 @@ function mesh(parent,geo,material,x,y,z){
 }
 function wheel(parent,x,y,z,r=.34){
   const w=mesh(parent,new THREE.CylinderGeometry(r,r,.15,14),paint.rubber,x,y,z);
-  w.rotation.z=Math.PI/2;return w;
+  w.rotation.z=Math.PI/2;w.name='TrafficWheel';return w;
 }
 function makeCNG(){
   const g=new THREE.Group();
@@ -144,9 +144,17 @@ export function createDhakaTraffic(scene){
     const axis=horizontal?'x':'z',dir=(i%4<2?1:-1);
     vehicle.position.set(horizontal?start:roadIndex*ROAD_SPACING+lane,.02,horizontal?roadIndex*ROAD_SPACING+lane:start);
     vehicle.rotation.y=axis==='x'?(dir>0?-Math.PI/2:Math.PI/2):(dir>0?Math.PI:0);
+    const cruiseSpeed=spec.speed*(.78+(i%4)*.12);
+    const wheels=[];
+    vehicle.traverse(object=>{
+      if(object.isMesh && (/wheel|tire/i.test(object.name) || object.name==='TrafficWheel'))wheels.push(object);
+    });
     vehicle.userData={
-      axis,dir,speed:spec.speed*(.78+(i%4)*.12),kind:spec.type,
-      stopped:false,waitingAt:null
+      axis,dir,speed:cruiseSpeed,currentSpeed:cruiseSpeed,cruiseSpeed,
+      acceleration:spec.type==='Bus'?2.2:3.8,
+      braking:spec.type==='Bus'?6.5:9.0,
+      wheelRadius:spec.type==='Bus'?.49:spec.type==='CNG'?.35:.31,
+      wheels,kind:spec.type,stopped:false,waitingAt:null
     };
     scene.add(vehicle);fleet.push(vehicle);
     optionalPlaceholders.get(spec.type)?.push(vehicle);
@@ -191,7 +199,11 @@ export function createDhakaTraffic(scene){
         const model=source.clone(true);
         model.position.copy(placeholder.position);
         model.rotation.copy(placeholder.rotation);
-        model.userData={...placeholder.userData,modelLoaded:true};
+        const wheels=[];
+        model.traverse(object=>{
+          if(object.isMesh && /wheel|tire/i.test(object.name))wheels.push(object);
+        });
+        model.userData={...placeholder.userData,wheels,modelLoaded:true};
         scene.remove(placeholder);
         const index=fleet.indexOf(placeholder);
         if(index!==-1)fleet[index]=model;
@@ -215,14 +227,25 @@ export function createDhakaTraffic(scene){
       }
       for(const vehicle of fleet){
         const d=vehicle.userData,p=vehicle.position;
-        d.stopped=shouldStop(vehicle,time);
-        if(!d.stopped){
-          if(d.axis==='x')p.x+=d.dir*d.speed*dt;
-          else p.z+=d.dir*d.speed*dt;
-        }
         const coordinate=d.axis==='x'?p.x:p.z;
-        if(coordinate>205){if(d.axis==='x')p.x=-205;else p.z=-205;}
-        else if(coordinate< -205){if(d.axis==='x')p.x=205;else p.z=205;}
+        const nextJunction=d.dir>0
+          ? Math.ceil((coordinate+.05)/ROAD_SPACING)*ROAD_SPACING
+          : Math.floor((coordinate-.05)/ROAD_SPACING)*ROAD_SPACING;
+        const distance=(nextJunction-coordinate)*d.dir;
+        const redApproach=distance>=0&&distance<14&&shouldStop(vehicle,time);
+        d.stopped=redApproach;
+        const targetSpeed=redApproach?0:d.cruiseSpeed;
+        const rate=targetSpeed<d.currentSpeed?d.braking:d.acceleration;
+        d.currentSpeed=THREE.MathUtils.damp(d.currentSpeed,targetSpeed,rate,dt);
+        if(d.currentSpeed<.035)d.currentSpeed=0;
+        const travel=d.dir*d.currentSpeed*dt;
+        if(d.axis==='x')p.x+=travel;
+        else p.z+=travel;
+        const wheelSpin=travel/Math.max(.12,d.wheelRadius);
+        for(const wheel of d.wheels||[])wheel.rotation.x+=wheelSpin;
+        const nextCoordinate=d.axis==='x'?p.x:p.z;
+        if(nextCoordinate>205){if(d.axis==='x')p.x=-205;else p.z=-205;}
+        else if(nextCoordinate< -205){if(d.axis==='x')p.x=205;else p.z=205;}
         vehicle.rotation.y=d.axis==='x'?(d.dir>0?-Math.PI/2:Math.PI/2):(d.dir>0?Math.PI:0);
       }
     }
