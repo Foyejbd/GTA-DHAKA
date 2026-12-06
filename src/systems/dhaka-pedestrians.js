@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 
 const ROAD = 38;
 const CYCLE = 20;
@@ -38,7 +40,36 @@ function makePerson(index){
   return {root,legL,legR,armL,armR};
 }
 
-export function createDhakaPedestrians(scene,traffic){
+
+function loadAnimatedPedestrian(scene, walkers, sidewalkWalkers){
+  const loader=new GLTFLoader();
+  loader.load('/assets/characters/dhaka-pedestrian.glb',gltf=>{
+    const bounds=new THREE.Box3().setFromObject(gltf.scene);
+    const size=bounds.getSize(new THREE.Vector3());
+    const scale=size.y>0?1.72/size.y:1;
+    for(const w of [...walkers,...sidewalkWalkers]){
+      const model=cloneSkeleton(gltf.scene);
+      model.scale.setScalar(scale);
+      const modelBounds=new THREE.Box3().setFromObject(model);
+      model.position.y-=modelBounds.min.y;
+      model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+      const old=w.root,parent=old.parent,position=old.position.clone(),rotation=old.rotation.clone();
+      parent?.remove(old);
+      const root=new THREE.Group();root.position.copy(position);root.rotation.copy(rotation);root.add(model);parent?.add(root);
+      w.root=root;w.model=model;
+      if(gltf.animations?.length){
+        w.mixer=new THREE.AnimationMixer(model);
+        const walk=gltf.animations.find(a=>/walk|run|locomotion/i.test(a.name))||gltf.animations[0];
+        const idle=gltf.animations.find(a=>/idle|stand/i.test(a.name));
+        w.walkAction=w.mixer.clipAction(walk);
+        w.idleAction=idle?w.mixer.clipAction(idle):null;
+        w.idleAction?.play();
+        if(w.isSidewalkWalker||w.state==='crossing')w.walkAction.play();
+      }
+    }
+  },undefined,error=>console.info('Optional pedestrian GLB unavailable; procedural characters remain active.',error));
+}
+\nexport function createDhakaPedestrians(scene,traffic){
   const walkers=[];let seed=90317;
   const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
   let id=0;
@@ -61,10 +92,10 @@ export function createDhakaPedestrians(scene,traffic){
         phase:random()*Math.PI*2,from:start.clone(),to:end.clone()});
     }
   }
-  return {
+  loadAnimatedPedestrian(scene,walkers,sidewalkWalkers);\n  return {
     walkers,
     update(dt,time){
-      for(const w of sidewalkWalkers){
+      for(const w of sidewalkWalkers){\n        w.isSidewalkWalker=true;w.mixer?.update(dt);
         const from=w.route[w.routeIndex],nextIndex=(w.routeIndex+1)%w.route.length,to=w.route[nextIndex];
         const blocked=traffic?.fleet?.some(v=>{
           const dx=v.position.x-w.root.position.x,dz=v.position.z-w.root.position.z;
@@ -81,11 +112,11 @@ export function createDhakaPedestrians(scene,traffic){
           w.armL.rotation.x=-stride*.5;w.armR.rotation.x=stride*.5;
         }
       }
-      for(const w of walkers){
+      for(const w of walkers){\n        w.mixer?.update(dt);
         const red=phase(time,w.crossingAxis,w.offset)==='red';
         if(w.state==='waiting'){
           w.wait=Math.max(0,w.wait-dt);
-          if(w.wait===0&&red){w.state='crossing';w.progress=0;}
+          if(w.wait===0&&red){w.state='crossing';w.progress=0;w.idleAction?.fadeOut(.15);w.walkAction?.reset().fadeIn(.15).play();}
           w.root.position.y=Math.sin(time*2+w.phase)*.025;
         }else{
           const blocked=traffic?.fleet?.some(v=>{
@@ -102,7 +133,7 @@ export function createDhakaPedestrians(scene,traffic){
             w.armL.rotation.x=-stride*.55;w.armR.rotation.x=stride*.55;
           }
           if(w.progress>=1){
-            w.state='waiting';w.wait=2.5+w.phase%2;
+            w.state='waiting';w.wait=2.5+w.phase%2;w.walkAction?.fadeOut(.15);w.idleAction?.reset().fadeIn(.15).play();
             const oldFrom=w.from.clone();w.from.copy(w.to);w.to.copy(oldFrom);w.progress=0;
           }
         }
