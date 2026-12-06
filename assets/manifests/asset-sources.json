@@ -1,0 +1,124 @@
+{
+  "project": "GTA DHAKA",
+  "art_direction": "grounded realistic Dhaka; Quaternius/Kenney used as rig, animation and blockout sources where stylistically suitable; Poly Haven PBR/HDRI for realistic rendering; custom Dhaka vehicles and architecture",
+  "sources": [
+    {
+      "category": "characters",
+      "name": "Quaternius Universal Base Characters",
+      "creator": "Quaternius",
+      "url": "https://quaternius.com/packs/universalbasecharacters.html",
+      "license": "CC0 stated on pack page",
+      "status": "source_verified_not_downloaded",
+      "formats": [
+        "glTF",
+        "FBX"
+      ],
+      "intended_use": "rigged humanoid base meshes"
+    },
+    {
+      "category": "characters_animation",
+      "name": "Quaternius Ultimate Animated Character Pack",
+      "creator": "Quaternius",
+      "url": "https://quaternius.com/packs/ultimatedanimatedcharacter",
+      "license": "CC0 stated on pack page",
+      "status": "source_verified_not_downloaded",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "Blend"
+      ],
+      "intended_use": "NPC/player animation source"
+    },
+    {
+      "category": "characters",
+      "name": "Quaternius RPG Character Pack",
+      "creator": "Quaternius",
+      "url": "https://quaternius.com/packs/rpgcharacters.html",
+      "license": "CC0 stated on pack page",
+      "status": "source_verified_not_downloaded",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "Blend"
+      ],
+      "intended_use": "optional rigged animated NPC prototypes"
+    },
+    {
+      "category": "roads_city_blockout",
+      "name": "Kenney City Kit (Roads)",
+      "creator": "Kenney",
+      "url": "https://kenney.nl/assets/city-kit-roads",
+      "license": "CC0 stated on official pack page",
+      "status": "source_verified_not_downloaded",
+      "formats": [
+        "glTF",
+        "FBX",
+        "OBJ"
+      ],
+      "intended_use": "road modules, signs, traffic lights, blockout"
+    },
+    {
+      "category": "vehicles",
+      "name": "Generic passenger car pack",
+      "creator": "comrade1280",
+      "url": "https://sketchfab.com/3d-models/20f9af9b8a404d5cb022ac6fe87f21f5",
+      "license": "CC BY 4.0 as credited in Out on Parole README; re-check source page",
+      "status": "needs_individual_download_and_attribution",
+      "intended_use": "generic car prototype"
+    },
+    {
+      "category": "vehicles_custom",
+      "name": "Bangladesh CNG / cycle rickshaw / battery rickshaw / bus",
+      "creator": "GTA DHAKA project",
+      "url": "",
+      "license": "original project-created assets",
+      "status": "not_created",
+      "formats": [
+        "glTF",
+        "GLB"
+      ],
+      "intended_use": "Dhaka-specific vehicle fleet"
+    },
+    {
+      "category": "environment",
+      "name": "Poly Haven PBR textures, HDRIs and models",
+      "creator": "Poly Haven contributors",
+      "url": "https://polyhaven.com/",
+      "license": "CC0 according to official licence page https://polyhaven.com/license",
+      "status": "source_verified_not_downloaded",
+      "formats": [
+        "PBR textures",
+        "HDRI",
+        "GLB/Blend where available"
+      ],
+      "intended_use": "realistic materials and lighting"
+    },
+    {
+      "category": "audio",
+      "name": "Kenney RPG Audio",
+      "creator": "Kenney",
+      "url": "https://kenney.nl/assets/rpg-audio",
+      "license": "verify current official pack page and included License.txt before import",
+      "status": "source_listed_not_downloaded",
+      "intended_use": "footsteps and foley"
+    },
+    {
+      "category": "audio",
+      "name": "Kenney UI Audio",
+      "creator": "Kenney",
+      "url": "https://kenney.nl/assets/ui-audio",
+      "license": "CC0 stated on official pack page",
+      "status": "source_verified_not_downloaded",
+      "intended_use": "menu and interface sounds"
+    },
+    {
+      "category": "audio",
+      "name": "OpenGameArt individual sound assets",
+      "creator": "Various",
+      "url": "https://opengameart.org/",
+      "license": "per-asset; must be checked individually",
+      "status": "not_selected",
+      "intended_use": "traffic, engine, ambience, footsteps where licence permits"
+    }
+  ]
+}
